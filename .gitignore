@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.mypy_cache/
+.env
+*.log
+ejecutar_bot.txt
+licitaciones_encontradas.csv
+licitaciones_encontradas.json
+licitaciones_encontradas.html
