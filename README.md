@@ -1,5 +1,10 @@
 # Bot de Licitaciones de Software (PLACSP)
 
+> 🇬🇧 [English](README.en.md) · 🇪🇸 Español
+
+[![Python >=3.10](https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Repositorio](https://img.shields.io/badge/GitHub-JorgeMantinan%2Flicitaciones--bot-181717)](https://github.com/JorgeMantinan/licitaciones-bot)
+
 Recopilador y filtrador **local** de licitaciones públicas de software en España.
 Consume los feeds **Atom oficiales** de la *Plataforma de Contratación del Sector
 Público* (PLACSP) y, opcionalmente, la **Search API de TED** (avisos de la UE),
@@ -132,7 +137,7 @@ número de contratos hallados.
 | `--incluir-ted` | desactivado | Añade convocatorias de España (CPV 720/722) de TED, avisos de la UE. |
 | `--ted-dias N` | `7` | Días hacia atrás que se consulta en TED. |
 | `--coincidencia MODO` | `cpv-y-palabras` | `cpv-y-palabras` (máxima precisión), `cpv-o-palabras`, `solo-cpv`, `solo-palabras`. |
-| `--perfil PERFIL` | `general` | `general` = cualquier licitación; `autonomo` = solo las que un profesional individual puede acreditar. |
+| `--perfil PERFIL` | `general` | `general` = cualquier licitación; `autonomo` = solo las que un profesional individual puede acreditar (ver §5.1). Afecta al JSON/CSV y a la notificación; el informe HTML lleva siempre el listado completo. |
 | `--importe-max EUR` | `None` (75000 con `--perfil autonomo`) | Presupuesto máximo; `0` = sin límite. |
 | `--incluir-caducadas` | desactivado | Incluye licitaciones cuya fecha límite de ofertas ya pasó. |
 | `--prefijo TEXTO` | `licitaciones_encontradas` | Nombre de los ficheros de salida (p. ej. `licitaciones_hoy`). |
@@ -245,6 +250,13 @@ requisitos en rojo y un aviso morado de cabecera con el perfil activo.
 > subcontratación o cláusulas sociales. Antes de presentarse, lee siempre el
 > pliego desde el enlace oficial de la licitación.
 
+**También en el informe web**: la primera vez que abres
+`licitaciones_encontradas.html` se crea el perfil **«Autónomo (programador)»**
+con estos mismos criterios (≤ 75.000 EUR, sin barreras de solvencia, sin TED),
+así que los campos aparecen rellenos y ves lo mismo que el JSON. Cualquier
+persona puede borrarlo y crear sus propios perfiles: ver *Perfiles de búsqueda*
+en la sección del informe visual.
+
 ### Reglas por fuente
 
 | Fuente | Estado admitido | CPV obligatorio | Lista de palabras | Caducidad |
@@ -321,20 +333,54 @@ encuentra nada.
 
 **Informe visual (`licitaciones_encontradas.html`)** — fichero autocontenido
 (sin internet, sin servidor) que se abre con doble clic (o con
-`abrir_resultados.bat`, que lo lanza con Google Chrome). Dentro encontrarás:
+`abrir_resultados.bat`, que lo lanza con Google Chrome). Contiene **todos los
+resultados** de la ejecución (no solo los del perfil del bot), para que cada
+persona filtre a su manera:
 
-- Buscador por título, órgano o CPV (sin distinguir mayúsculas ni acentos).
-- Píldoras por fuente (licitaciones, agregadas, menores, consultas, TED) para
-  activar o desactivar cada origen al vuelo.
-- Ordenación por campo (recomendado, fecha límite, importe, más recientes,
-  título) y sentido; la elección se guarda en el navegador.
-- Casilla «Solo CPV + palabra clave» para quedarse con lo más preciso.
-- Fichas con importe, cuenta atrás de la fecha límite (roja si caducó, ámbar si
-  cierra en 10 días o menos), CPV, criterios de match, requisitos del pliego en
-  rojo y botón al enlace oficial (PLACSP o TED).
+- **Buscador** por título, órgano, CPV, criterio o requisito (sin distinguir
+  mayúsculas ni acentos).
+- **Píldoras por fuente** (licitaciones, agregadas, menores, consultas, TED)
+  para activar o desactivar cada origen al vuelo.
+- **Filtros**:
+  | Filtro | Opciones |
+  |---|---|
+  | Importe | mínimo – máximo en euros |
+  | Fecha límite | cualquiera · plazo abierto · cierra en ≤7 días · ≤30 días · sin fecha · ya caducada |
+  | Actualizada | cualquier fecha · hoy · últimos 3 días · últimos 7 días |
+  | Estado | todos los estados CODICE presentes (En plazo, Resuelta…) |
+  | CPV | texto libre (`722`, `720`, `72224000`…) |
+  | Requisitos del pliego | todos · sin barreras (aptas para autónomos) · sin ningún requisito · con requisitos |
+  | Precisión | casilla «Solo CPV + palabra clave» |
+  | Orden | recomendado / fecha límite / importe / más recientes / título, con ↑ ascendente o ↓ descendente |
+- **Perfiles de búsqueda** (ver más abajo).
+- **Fichas** con importe, cuenta atrás de la fecha límite (roja si caducó,
+  ámbar si cierra en 10 días o menos), CPV, criterios de match, requisitos del
+  pliego en rojo y botón al enlace oficial (PLACSP o TED).
 - Cabecera con el resumen (total, coincidencias estrictas, plazos abiertos,
-  cierres a 7 días) y, con `--perfil autonomo`, el aviso morado con el umbral.
+  cierres a 7 días) y, si el bot corre con `--perfil autonomo`, el aviso morado
+  con el umbral aplicado.
 - Tema claro/oscuro automático y diseño adaptable a móvil.
+
+#### Perfiles de búsqueda (guardados en tu navegador)
+
+Los filtros se pueden guardar como **perfiles con nombre** y reutilizarlos:
+
+- **La primera vez** se crea automáticamente el perfil **«Autónomo
+  (programador)»** con la configuración del bot (`--perfil autonomo`):
+  importe hasta 75.000 €, sin barreras de solvencia y sin TED. Sus campos
+  aparecen ya rellenos.
+- **＋ Nuevo** — guarda los filtros actuales como un perfil nuevo.
+- **💾 Guardar** — actualiza el perfil seleccionado (además, los cambios de
+  cualquier filtro se guardan solos mientras haya un perfil seleccionado).
+- **🗑 Borrar** — elimina el perfil (los filtros actuales se quedan en pantalla).
+- **🧹 Limpiar filtros** — vuelve al estado por defecto y deselecciona el perfil.
+- Todo se guarda con `localStorage`: **en tu navegador, sin salir del PC**, y se
+  recuerda al día siguiente. Si abres el HTML en otro navegador u ordenador,
+  tendrás que crear tus perfiles otra vez.
+
+> Diferencia con el bot: `--perfil` decide lo que se guarda en **JSON/CSV** y lo
+> que anuncia la notificación; el **HTML siempre lleva el listado completo** para
+> que puedas explorar y crear tus propios perfiles.
 
 El HTML se regenera en cada ejecución: es una fotografía del día; para histórico
 conserva copias del JSON o usa `--prefijo licitaciones_hoy` y renómbralos por
@@ -383,10 +429,21 @@ fecha.
   3. Comprobación: la ejecución dura unos 30–60 segundos; revisa la fecha del
      JSON, `licitaciones_bot.log` y el historial de la tarea.
 
+## Herramientas de desarrollo
+
+- **Lint con `ruff`**: `ruff check bot_licitaciones.py`. Está instalado en el
+  `.venv` (no forma parte de `requirements.txt`); su caché se guarda en
+  `.ruff_cache/`.
+- **Tests**: ninguno aún. `pytest` es el candidato natural para la lógica de
+  filtrado (CPV, palabras clave, blacklist de ruido, deduplicación y perfil
+  autónomo); de momento la validación se hace con ejecuciones reales sobre el
+  feed.
+
 ## Estado
 
-- Herramienta personal local en uso diario; sin control de versiones, sin
-  pruebas automatizadas y sin CI (se valida con ejecuciones reales sobre el
+- Herramienta personal local en uso diario; bajo control de versiones Git con
+  remoto en `JorgeMantinan/licitaciones-bot` (rama `main`), pero sin pruebas
+  automatizadas y sin CI (se valida con ejecuciones reales sobre el
   feed).
 - Compatible con Python 3.10+; `plyer` es opcional en la práctica (sin él se
   sigue funcionando, solo sin notificación de escritorio).
